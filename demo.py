@@ -37,8 +37,10 @@ def emit(route, status):
         data = api(APP + "/demo/" + route)
         assert status == 200, data
     except HTTPError as exc:
-        assert exc.code == status, exc
         data = json.load(exc)
+        if exc.code == 503 and "request_id" not in data:
+            raise
+        assert exc.code == status, exc
     assert "request_id" in data, data
     return data["request_id"]
 

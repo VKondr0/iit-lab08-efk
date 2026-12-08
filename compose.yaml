@@ -29,6 +29,11 @@ services:
         condition: service_healthy
   fluentd:
     build: ./fluentd
+    healthcheck:
+      test: ["CMD", "ruby", "-rsocket", "-e", "TCPSocket.new('127.0.0.1', 8080).close"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -39,6 +44,7 @@ services:
     ports:
       - "127.0.0.1:${APP_PORT:-8008}:8008"
     depends_on:
-      - fluentd
+      fluentd:
+        condition: service_healthy
 volumes:
   esdata:
